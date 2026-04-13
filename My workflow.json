@@ -1,0 +1,148 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8,
+              "triggerAtMinute": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "47723c36-28af-4a3a-bd97-a55ebba5e835",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "=https://random-word-api.herokuapp.com/word?lang=de&number=1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "030b4ada-6df5-4db0-8907-69b9b0373f3c",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.dictionaryapi.dev/api/v2/entries/en/{{ $json[0] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "5b5c50f4-82ef-40c5-b95c-6ec907197158",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const germanWord = $('HTTP Request').first().json[0];\nconst englishData = $input.first().json;\n\nlet definition = 'No definition found';\nlet example = 'No example available';\nlet phonetic = '';\n\nif (englishData && englishData[0]) {\n  const entry = englishData[0];\n  phonetic = entry.phonetic || '';\n  if (entry.meanings && entry.meanings[0]) {\n    definition = entry.meanings[0].definitions[0].definition;\n    example = entry.meanings[0].definitions[0].example || 'No example available';\n  }\n}\n\nreturn [{\n  json: {\n    german_word: germanWord,\n    english_definition: definition,\n    example_sentence: example,\n    phonetic: phonetic,\n    date: new Date().toDateString(),\n    message: `🇩🇪 Word of the Day: \"${germanWord}\"\\n📖 Meaning: ${definition}\\n💬 Example: ${example}\\n📅 ${new Date().toDateString()}`\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "4da5e191-0e55-42bc-8e26-7e931cce01f0",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9e6ff624-45e7-4787-b70f-b045b5e84a1c",
+              "name": "daily_word",
+              "value": "={{ $json.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        832,
+        0
+      ],
+      "id": "6619a447-91fa-4caf-9a53-198df32e08a6",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c9e274e6-6f09-4450-8018-9cac217e78be",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "258b57eb4a415beeeb8646cab16b7048489bcfc06d47ad8f3c7686a5cf031af7"
+  },
+  "id": "USjV2SrF3nchoB85",
+  "tags": []
+}
